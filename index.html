@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Threads ダッシュボード</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2128;--sub:#667085;--line:#e4e7ec;--acc:#2f6fed;--acc2:#e5eefe;--up:#12805c;--down:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1318;--card:#171c23;--ink:#e8ecf1;--sub:#8b95a3;--line:#262d37;--acc:#6b9bff;--acc2:#1f2b45;--up:#4cc79a;--down:#ff8a7a}}
+:root[data-theme=dark]{--bg:#0f1318;--card:#171c23;--ink:#e8ecf1;--sub:#8b95a3;--line:#262d37;--acc:#6b9bff;--acc2:#1f2b45;--up:#4cc79a;--down:#ff8a7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:20px;margin:0}
+.meta{color:var(--sub);font-size:13px;margin:2px 0 18px}
+h2{font-size:15px;margin:0 0 10px}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .k{color:var(--sub);font-size:12px}
+.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.5px}
+.kpi .c{font-size:12px;font-weight:600}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--sub)}
+.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:12px}
+section.card{margin-top:12px}
+.bar{display:grid;grid-template-columns:110px 1fr 64px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.bar .t{background:var(--acc2);border-radius:4px;height:14px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.bar .n{text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+svg{width:100%;height:auto;display:block}
+.note{color:var(--sub);font-size:12px;margin-top:8px}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Threads ダッシュボード</h1>
+<div class="meta" id="meta">読み込み中…</div>
+<div class="grid kpis" id="kpis"></div>
+
+<section class="card"><h2>投稿ごとの閲覧数(日別合計)</h2><div id="daily"></div><div class="note" id="dailyNote"></div></section>
+
+<div class="grid two">
+  <section class="card" style="margin:0"><h2>型別の平均閲覧数</h2><div id="types"></div></section>
+  <section class="card" style="margin:0"><h2>投稿時間帯別の平均閲覧数(JST)</h2><div id="hours"></div></section>
+</div>
+
+<div class="grid two">
+  <section class="card" style="margin:0"><h2>フォロワーの国</h2><div id="countries"></div></section>
+  <section class="card" style="margin:0"><h2>フォロワーの年代</h2><div id="ages"></div></section>
+</div>
+<section class="card"><h2>フォロワーの都市(上位)</h2><div id="cities"></div></section>
+
+<section class="card"><h2>閲覧数の多い投稿 上位20</h2><div class="scroll"><table id="top"></table></div>
+<div class="note">投稿から24時間未満のものは数字が育ち切っていないため、型別・時間帯別の集計から除いています。</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n).toLocaleString('ja-JP');
+function parseCSV(t){
+  t=t.replace(/^﻿/,'');const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==','){row.push(f);f=''}
+    else if(c=='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!='\r')f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}
+  const h=rows.shift();return rows.filter(r=>r.length==h.length).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])));
+}
+function bars(el,items,unit){
+  const max=Math.max(...items.map(i=>i.v),1);
+  $(el).innerHTML=items.length?items.map(i=>`<div class="bar"><span>${esc(i.k)}</span><span class="t"><i style="width:${i.v/max*100}%"></i></span><span class="n">${i.label??fmt(i.v)}${unit||''}</span></div>`).join(''):'<div class="note">データなし</div>';
+}
+function dailyChart(days){
+  if(!days.length){$('daily').innerHTML='<div class="note">データなし</div>';return}
+  const W=900,H=220,L=44,B=26,T=10,R=8,max=Math.max(...days.map(d=>d.v),1);
+  const bw=(W-L-R)/days.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="日別の閲覧数">`;
+  for(let i=0;i<=4;i++){const y=T+(H-T-B)*(1-i/4);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--sub)">${fmt(Math.round(max*i/4))}</text>`}
+  days.forEach((d,i)=>{const h=(H-T-B)*d.v/max,x=L+i*bw;
+    s+=`<rect x="${x+1}" y="${H-B-h}" width="${Math.max(bw-2,1)}" height="${h}" rx="2" fill="var(--acc)"><title>${d.k}: ${fmt(d.v)} views / ${d.n}件</title></rect>`;
+    if(i%Math.ceil(days.length/8)==0)s+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--sub)">${d.k.slice(5)}</text>`});
+  $('daily').innerHTML=s+'</svg>';
+}
+(async()=>{
+  const [csv,acc]=await Promise.all([
+    fetch('data/insights.csv',{cache:'no-store'}).then(r=>r.ok?r.text():''),
+    fetch('data/account_insights.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  const all=parseCSV(csv).map(r=>({...r,views:+r.views||0,likes:+r.likes||0,replies:+r.replies||0,hour:+r.hour_jst,date:r.posted_jst.slice(0,10),ts:new Date(r.posted_jst.replace(' ','T')+':00+09:00')}));
+  const upd=all.length?all[all.length-1].posted_jst:'';
+  $('meta').textContent=`アカウント集計: ${acc?acc.asof:'—'}(JST) / ${acc?acc.period:''} / 投稿データ: ${all.length}件`;
+
+  if(acc){$('kpis').innerHTML=acc.summary.map(s=>{
+    const cls=s.c.startsWith('+')?'up':s.c.startsWith('-')?'down':'flat';
+    return `<div class="card kpi"><div class="k">${esc(s.k)}${s.k=='フォロワー数'?'':'(30日)'}</div><div class="v">${fmt(s.v)}</div><div class="c ${cls}">${s.c=='—'?'':'前30日比 '+esc(s.c)}</div></div>`}).join('');
+    bars('ages',acc.age.map(a=>({k:a.age,v:a.pct,label:a.pct.toFixed(1)+'%'})));
+    const c=(acc.countries||[]);
+    if(c.length)bars('countries',c.map(a=>({k:a.country,v:a.pct,label:a.pct.toFixed(1)+'%'})));
+    else $('countries').innerHTML='<div class="note">次回の自動集計から表示されます。</div>';
+    bars('cities',acc.cities.map(a=>({k:a.city.replace(/,.*$/,''),v:a.pct,label:a.pct.toFixed(1)+'%'})));
+  }
+
+  const byDay={};all.forEach(p=>{(byDay[p.date]??={k:p.date,v:0,n:0});byDay[p.date].v+=p.views;byDay[p.date].n++});
+  const days=Object.values(byDay).sort((a,b)=>a.k<b.k?-1:1).slice(-45);
+  dailyChart(days);
+  $('dailyNote').textContent='直近45日。各日に投稿した記事の現時点の閲覧数の合計です(その日の閲覧数ではありません)。';
+
+  const mature=all.filter(p=>Date.now()-p.ts>864e5);
+  const avg=(arr)=>arr.reduce((s,p)=>s+p.views,0)/arr.length;
+  const groupBy=(arr,f)=>{const m={};arr.forEach(p=>(m[f(p)]??=[]).push(p));return m};
+  const tg=groupBy(mature,p=>p.type);
+  bars('types',Object.entries(tg).map(([k,a])=>({k:`${k}(${a.length}件)`,v:avg(a),label:Math.round(avg(a))})).sort((a,b)=>b.v-a.v));
+  const hg=groupBy(mature,p=>p.hour);
+  bars('hours',Object.entries(hg).filter(([,a])=>a.length>=3).map(([k,a])=>({k:`${k}時(${a.length}件)`,v:avg(a),label:Math.round(avg(a)),h:+k})).sort((a,b)=>a.h-b.h));
+
+  $('top').innerHTML='<tr><th class="r">views</th><th class="r">いいね</th><th>投稿(JST)</th><th>型</th><th>冒頭</th></tr>'+
+    [...all].sort((a,b)=>b.views-a.views).slice(0,20).map(p=>`<tr><td class="r">${fmt(p.views)}</td><td class="r">${p.likes}</td><td>${esc(p.posted_jst)}</td><td>${esc(p.type)}</td><td>${esc(p.head)}</td></tr>`).join('');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+{
+  "asof": "2026-12-19 08:12",
+  "period": "11/19〜12/18(30日)",
+  "summary": [
+    {
+      "k": "閲覧数",
+      "v": 198576,
+      "c": "+2%"
+    },
+    {
+      "k": "いいね",
+      "v": 359,
+      "c": "-44%"
+    },
+    {
+      "k": "返信",
+      "v": 34,
+      "c": "-72%"
+    },
+    {
+      "k": "再投稿",
+      "v": 10,
+      "c": "+67%"
+    },
+    {
+      "k": "引用",
+      "v": 3,
+      "c": "0%"
+    },
+    {
+      "k": "フォロワー数",
+      "v": 204,
+      "c": "—"
+    }
+  ],
+  "age": [
+    {
+      "age": "18-24",
+      "pct": 5.29
+    },
+    {
+      "age": "25-34",
+      "pct": 19.23
+    },
+    {
+      "age": "35-44",
+      "pct": 23.08
+    },
+    {
+      "age": "45-54",
+      "pct": 28.85
+    },
+    {
+      "age": "55-64",
+      "pct": 19.23
+    },
+    {
+      "age": "65+",
+      "pct": 4.33
+    }
+  ],
+  "cities": [
+    {
+      "city": "Nagoya-shi, Aichi Prefecture",
+      "pct": 17.6
+    },
+    {
+      "city": "Yokohama, Kanagawa Prefecture",
+      "pct": 5.6
+    },
+    {
+      "city": "Osaka, Osaka Prefecture",
+      "pct": 5.6
+    },
+    {
+      "city": "Kawasaki-shi, Kanagawa Prefecture",
+      "pct": 4.0
+    },
+    {
+      "city": "Kyoto-shi, Kyoto Prefecture",
+      "pct": 3.2
+    }
+  ],
+  "countries": [
+    {
+      "country": "JP",
+      "pct": 91.83
+    },
+    {
+      "country": "PH",
+      "pct": 1.44
+    },
+    {
+      "country": "IN",
+      "pct": 0.96
+    },
+    {
+      "country": "ID",
+      "pct": 0.96
+    },
+    {
+      "country": "CN",
+      "pct": 0.96
+    },
+    {
+      "country": "US",
+      "pct": 0.96
+    },
+    {
+      "country": "HK",
+      "pct": 0.48
+    },
+    {
+      "country": "UY",
+      "pct": 0.48
+    }
+  ]
+}
