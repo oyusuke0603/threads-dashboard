@@ -55,6 +55,17 @@ svg{width:100%;height:auto;display:block}
 </div>
 <section class="card"><h2>フォロワーの都市(上位)</h2><div id="cities"></div></section>
 
+<section class="card"><h2>閲覧者(フォロワー以外を含む)</h2><div class="note" id="vMeta" style="margin:0 0 10px"></div><div class="grid kpis" id="vKpis"></div></section>
+<div class="grid two">
+  <section class="card" style="margin:0"><h2>閲覧者の国・地域</h2><div id="vCountries"></div></section>
+  <section class="card" style="margin:0"><h2>閲覧者の年代</h2><div id="vAges"></div></section>
+</div>
+<div class="grid two">
+  <section class="card" style="margin:0"><h2>閲覧者の都市(上位)</h2><div id="vCities"></div></section>
+  <section class="card" style="margin:0"><h2>閲覧者の性別</h2><div id="vGender"></div></section>
+</div>
+<section class="card"><h2>閲覧者の関心・コミュニティ</h2><div id="vInterests"></div><div class="note" id="vPeak"></div></section>
+
 <section class="card"><h2>閲覧数の多い投稿 上位20</h2><div class="scroll"><table id="top"></table></div>
 <div class="note">投稿から24時間未満のものは数字が育ち切っていないため、型別・時間帯別の集計から除いています。</div></section>
 </main>
@@ -88,8 +99,9 @@ function dailyChart(days){
 }
 (async()=>{
   const [csv,acc]=await Promise.all([
-    fetch('data/insights.csv',{cache:'no-store'}).then(r=>r.ok?r.text():''),
-    fetch('data/account_insights.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]);
+    // 最新データは活動ダッシュボードのActions(3時間ごと)が置く。取れなければ同梱の古いデータを使う
+    fetch('https://oyusuke0603.github.io/activity-dashboard/data/threads/insights.csv',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).catch(()=>fetch('data/insights.csv',{cache:'no-store'}).then(r=>r.ok?r.text():'')),
+    fetch('https://oyusuke0603.github.io/activity-dashboard/data/threads/account_insights.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).catch(()=>fetch('data/account_insights.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null))]);
   const all=parseCSV(csv).map(r=>({...r,views:+r.views||0,likes:+r.likes||0,replies:+r.replies||0,hour:+r.hour_jst,date:r.posted_jst.slice(0,10),ts:new Date(r.posted_jst.replace(' ','T')+':00+09:00')}));
   const upd=all.length?all[all.length-1].posted_jst:'';
   $('meta').textContent=`アカウント集計: ${acc?acc.asof:'—'}(JST) / ${acc?acc.period:''} / 投稿データ: ${all.length}件`;
@@ -102,6 +114,17 @@ function dailyChart(days){
     if(c.length)bars('countries',c.map(a=>({k:a.country,v:a.pct,label:a.pct.toFixed(1)+'%'})));
     else $('countries').innerHTML='<div class="note">次回の自動集計から表示されます。</div>';
     bars('cities',acc.cities.map(a=>({k:a.city.replace(/,.*$/,''),v:a.pct,label:a.pct.toFixed(1)+'%'})));
+  }
+
+  const vw=await fetch('data/viewers.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  if(vw){
+    $('vMeta').textContent=`${vw.period} / ${vw.source}(${vw.asof})。フォロワー ${fmt(vw.viewers.followers)}人 / フォロワー以外 ${fmt(vw.viewers.non_followers)}人`;
+    $('vKpis').innerHTML=vw.summary.map(s=>{const cls=s.c.startsWith('+')?'up':s.c.startsWith('-')?'down':'flat';
+      return `<div class="card kpi"><div class="k">${esc(s.k)}(30日)</div><div class="v">${fmt(s.v)}</div><div class="c ${cls}">前30日比 ${esc(s.c)}</div></div>`}).join('');
+    const pct=a=>a.map(x=>({k:x.name,v:x.pct,label:x.pct.toFixed(1)+'%'}));
+    bars('vCountries',pct(vw.countries));bars('vAges',pct(vw.age));bars('vCities',pct(vw.cities));bars('vGender',pct(vw.gender));
+    bars('vInterests',vw.interests.map(x=>({k:x.name,v:x.viewers,label:fmt(x.viewers)})));
+    $('vPeak').textContent='最もアクティブな時間(JST): '+vw.peak;
   }
 
   const byDay={};all.forEach(p=>{(byDay[p.date]??={k:p.date,v:0,n:0});byDay[p.date].v+=p.views;byDay[p.date].n++});
