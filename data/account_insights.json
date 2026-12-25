@@ -1,46 +1,46 @@
 {
-  "asof": "2026-12-19 08:12",
-  "period": "11/19〜12/18(30日)",
+  "asof": "2026-12-25 05:10",
+  "period": "11/25〜12/24(30日)",
   "summary": [
     {
       "k": "閲覧数",
-      "v": 198576,
-      "c": "+2%"
+      "v": 186305,
+      "c": "-7%"
     },
     {
       "k": "いいね",
-      "v": 359,
-      "c": "-44%"
+      "v": 373,
+      "c": "-33%"
     },
     {
       "k": "返信",
-      "v": 34,
-      "c": "-72%"
+      "v": 38,
+      "c": "-69%"
     },
     {
       "k": "再投稿",
-      "v": 10,
-      "c": "+67%"
+      "v": 11,
+      "c": "+83%"
     },
     {
       "k": "引用",
       "v": 3,
-      "c": "0%"
+      "c": "+200%"
     },
     {
       "k": "フォロワー数",
-      "v": 204,
+      "v": 215,
       "c": "—"
     }
   ],
   "age": [
     {
       "age": "18-24",
-      "pct": 5.29
+      "pct": 5.43
     },
     {
       "age": "25-34",
-      "pct": 19.23
+      "pct": 19.91
     },
     {
       "age": "35-44",
@@ -48,71 +48,71 @@
     },
     {
       "age": "45-54",
-      "pct": 28.85
+      "pct": 28.51
     },
     {
       "age": "55-64",
-      "pct": 19.23
+      "pct": 18.1
     },
     {
       "age": "65+",
-      "pct": 4.33
+      "pct": 4.98
     }
   ],
   "cities": [
     {
       "city": "Nagoya-shi, Aichi Prefecture",
-      "pct": 17.6
+      "pct": 15.91
     },
     {
       "city": "Yokohama, Kanagawa Prefecture",
-      "pct": 5.6
+      "pct": 5.3
     },
     {
       "city": "Osaka, Osaka Prefecture",
-      "pct": 5.6
+      "pct": 5.3
     },
     {
       "city": "Kawasaki-shi, Kanagawa Prefecture",
-      "pct": 4.0
+      "pct": 3.79
     },
     {
-      "city": "Kyoto-shi, Kyoto Prefecture",
-      "pct": 3.2
+      "city": "Saitama-shi, Saitama Prefecture",
+      "pct": 3.79
     }
   ],
   "countries": [
     {
       "country": "JP",
-      "pct": 91.83
+      "pct": 91.4
     },
     {
       "country": "PH",
-      "pct": 1.44
+      "pct": 1.36
     },
     {
       "country": "IN",
-      "pct": 0.96
+      "pct": 0.9
+    },
+    {
+      "country": "KR",
+      "pct": 0.9
     },
     {
       "country": "ID",
-      "pct": 0.96
-    },
-    {
-      "country": "CN",
-      "pct": 0.96
+      "pct": 0.9
     },
     {
       "country": "US",
-      "pct": 0.96
+      "pct": 0.9
     },
     {
       "country": "HK",
-      "pct": 0.48
+      "pct": 0.45
     },
     {
       "country": "UY",
-      "pct": 0.48
+      "pct": 0.45
     }
   ]
 }
